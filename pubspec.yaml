@@ -32,6 +32,7 @@ flutter:
 
   assets:
     - assets/
+    - demo/
   #   - images/a_dot_ham.jpeg
 
   # example:

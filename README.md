@@ -1,23 +1,120 @@
-# Field Visits
+# Field Visits – Offline-First Flutter App
 
-A small Flutter visit logger for field agents with unreliable signal. Record a shop visit with an optional shop-front photo, see today's visits, and open any visit to review its time, outcome, notes, photo, and sync history. Visit data is saved to SQLite before any network request; sync uses an injectable fake API.
+A small Flutter visit logger built for field agents working in areas with unreliable network connectivity.
+
+The app allows agents to record shop visits, optionally attach shop-front photos, review daily visits, and synchronize pending records when connectivity becomes available.
+
+## 🎥 App Demo
+
+Watch the demo video to see the application in action, including visit creation, photo capture, visit details, and offline synchronization.
+
+[▶ Watch Field Visits App Demo](assets/demo/field-visits-demo.mp4)
+
+## Features
+
+- Record shop visits with outcome and notes.
+- Capture shop-front photos using the camera or gallery.
+- View today's visits.
+- Open individual visits to review details.
+- Track synchronization status and history.
+- Work offline with local SQLite persistence.
+- Automatically retry failed synchronization attempts.
+- Handle duplicate uploads safely using UUID-based idempotency keys.
+- Support transient failures and lost API responses.
 
 ## Run
 
-`flutter pub get && flutter run`
+```bash
+flutter pub get
+flutter run
+```
 
 ## Tests
 
-`flutter test` (covers UTC/photo-path persistence plus successful sync, failed sync, retry after transient failures and a lost response, partial failure, and concurrent sync calls).
+Run the test suite:
 
-## Structure and decisions
+```bash
+flutter test
+```
 
-The code uses a small Clean Architecture split: `models/`, `data/` for SQLite and the fake API, `domain/` for the repository contract and use case, and `presentation/` for the single visits Cubit and screens. Photos can be captured with the camera or selected from the gallery, then copied into app-owned storage; the visit database stores the durable photo path. SQLite is the source of truth. Device-generated UUIDs are idempotency keys; the fake server ignores duplicate IDs when a response is lost. The visit detail view refreshes as sync state changes and shows the server-confirmed sync time; photos can be opened full-screen. Attempts, last-attempt timestamps, and successful sync times persist in SQLite, so capped exponential backoff with jitter survives restarts. A single-flight guard prevents overlapping sync loops. Connectivity is only a hint to try syncing; a successful upload is the reachability check. Uploads time out after five seconds, and a failing visit does not block the rest.
+Tests cover:
 
-## Simulate network conditions
+- UTC and photo-path persistence.
+- Successful synchronization.
+- Failed synchronization.
+- Retry after transient failures.
+- Lost API responses and duplicate protection.
+- Partial synchronization failures.
+- Concurrent synchronization calls.
 
-Configure `FakeVisitApi` in `lib/main.dart`: `failureRate` defaults to 0.4, `responseLossRate` defaults to 0.05, `latency` defaults to 500 ms, and `offline: true` forces upload failures. The fake server keeps an in-memory map keyed by visit ID so duplicate protection is visible in tests.
+## Architecture & Technical Decisions
 
-## Where I stopped
+The project follows a lightweight Clean Architecture approach.
 
-Sync runs while the app is open and resumes on app foreground. The next improvement would be OS-level background scheduling (WorkManager on Android and BGTaskScheduler on iOS) so queued visits can sync while the app is closed.
+```text
+lib/
+├── models/
+├── data/
+│   ├── database/
+│   └── api/
+├── domain/
+│   ├── repositories/
+│   └── usecases/
+└── presentation/
+    ├── cubit/
+    └── screens/
+```
+
+**Key implementation decisions:**
+
+- SQLite acts as the single source of truth.
+- Visit records are saved locally before any network request.
+- Photos are copied into app-owned storage, with their durable paths stored in SQLite.
+- Device-generated UUIDs serve as idempotency keys.
+- The fake server ignores duplicate visit IDs when responses are lost.
+- A single Visits Cubit manages application state.
+- Visit details refresh as synchronization state changes.
+- Sync attempts, last-attempt timestamps, and successful sync timestamps persist in SQLite.
+- Capped exponential backoff with jitter handles retries across app restarts.
+- A single-flight guard prevents overlapping synchronization loops.
+- Upload requests time out after five seconds.
+- Individual failures do not block other visits.
+
+## Simulating Network Conditions
+
+Configure `FakeVisitApi` in `lib/main.dart`.
+
+| Parameter          | Default |
+| ------------------ | ------- |
+| `failureRate`      | 0.4     |
+| `responseLossRate` | 0.05    |
+| `latency`          | 500 ms  |
+| `offline`          | false   |
+
+Set `offline: true` to simulate complete upload failure.
+
+The fake server maintains an in-memory map keyed by visit ID to demonstrate duplicate protection.
+
+## Current Limitations & Future Improvements
+
+Currently, synchronization runs while the app is open and resumes when the app returns to the foreground.
+
+**Planned improvement:**
+
+- Android background synchronization using WorkManager.
+- iOS background synchronization using BGTaskScheduler.
+- More robust OS-level background scheduling when the application is closed.
+
+## Tech Stack
+
+- Flutter
+- Dart
+- SQLite
+- Flutter Bloc / Cubit
+- Camera & Gallery integration
+- Fake injectable API
+- Flutter Test
+
+---
+
+**Project Focus:** Offline-first architecture, reliable local persistence, idempotent synchronization, retry mechanisms, and maintainable Flutter application structure.
