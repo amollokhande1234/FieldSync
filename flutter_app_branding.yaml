@@ -1,0 +1,24 @@
+# flutter_app_branding: ONE file for your app name, icon and platforms.
+# Edit the values below, then run:   dart run flutter_app_branding
+# Preview first (changes nothing):   dart run flutter_app_branding --dry-run
+# Undo the last run:                 dart run flutter_app_branding revert
+flutter_app_branding:
+  name: "FieldSync"
+  icon: assets/app-logo.png # square PNG, 1024x1024 recommended
+  platforms: [android, ios, web, windows, macos]
+
+  # --- optional ---------------------------------------------------------
+  # adaptive_icon:                    # Android: auto-built if omitted
+  #   background: "#FFFFFF"           # "#RRGGBB" or an image path
+  #   foreground: assets/icon/foreground.png
+  #   monochrome: assets/icon/monochrome.png   # Android 13 themed icon
+  #
+  # localized_names:                  # Android only for now
+  #   hi: "माय ऐप"
+  #   es: "Mi App"
+  #
+  # flavors:                          # names must match Gradle productFlavors
+  #   dev:
+  #     name: "My App Dev"
+  #     icon: assets/icon/icon.png
+  #     badge: "DEV"                  # ribbon drawn on the icon
